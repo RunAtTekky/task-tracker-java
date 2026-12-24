@@ -46,7 +46,7 @@ void main(String[] args) {
       taskManager.updateTaskStatus(taskId, TaskStatus.DONE);
       break;
     case "list":
-      TaskStatus status = args.length == 1 ? null : TaskStatus.valueOf(args[1]);
+      TaskStatus status = args.length == 1 ? null : TaskStatus.fromDisplayName(args[1]);
       printTasks(taskManager.listAllTasks(status));
       break;
   }
