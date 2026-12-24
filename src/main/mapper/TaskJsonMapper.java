@@ -4,10 +4,41 @@ import entity.Task;
 import entity.TaskStatus;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class TaskJsonMapper {
+  public static Map<Integer, Task> parseJson(String jsonContent, AtomicInteger nextId) {
+    if (jsonContent.isEmpty() || jsonContent.length() == 2) return Map.of();
+
+    String parsedJson = Arrays.stream(jsonContent.split("\n"))
+            .map(String::trim)
+            .reduce("", (prev, nxt) -> prev + nxt);
+
+    String[] lol = parsedJson.replace("[", "")
+            .replace("]", "")
+            .split("},");
+
+    Map<Integer, Task> taskMap = new HashMap<>();
+    for (String taskJson : lol) {
+      if (!taskJson.endsWith("}")) {
+        taskJson = taskJson + "}";
+      }
+
+      Task task = TaskJsonMapper.fromJson(taskJson);
+      taskMap.put(task.getTaskId(), task);
+
+      nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
+    }
+
+    return taskMap;
+  }
+
+
   public static Task fromJson(String jsonTask) {
     if (
             !jsonTask.contains("taskId")
@@ -44,6 +75,7 @@ public class TaskJsonMapper {
 
   public static String mapToJson(Map<Integer, Task> taskMap) {
     return taskMap.values().stream()
+            .sorted(Comparator.comparingInt(Task::getTaskId))
             .map(TaskJsonMapper::toJson)
             .collect(Collectors.joining(",\n\t", "[\n\t", "\n]\n"));
   }

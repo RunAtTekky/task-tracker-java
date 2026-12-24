@@ -7,7 +7,6 @@ import mapper.TaskJsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -22,32 +21,9 @@ public class TaskManagerImpl implements TaskManager {
   public TaskManagerImpl() {
     try {
       String jsonContent = Files.readString(FILE_PATH);
-      parseJson(jsonContent);
+      taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);
     } catch (IOException e) {
       throw new IllegalStateException(e);
-    }
-  }
-
-  private void parseJson(String jsonContent) {
-    if (jsonContent.isEmpty() || jsonContent.length() == 2) return;
-
-    String parsedJson = Arrays.stream(jsonContent.split("\n"))
-            .map(String::trim)
-            .reduce("", (prev, nxt) -> prev + nxt);
-
-    String[] lol = parsedJson.replace("[", "")
-            .replace("]", "")
-            .split("},");
-
-    for (String taskJson : lol) {
-      if (!taskJson.endsWith("}")) {
-        taskJson = taskJson + "}";
-      }
-
-      Task task = TaskJsonMapper.fromJson(taskJson);
-      taskMap.put(task.getTaskId(), task);
-
-      nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
     }
   }
 
