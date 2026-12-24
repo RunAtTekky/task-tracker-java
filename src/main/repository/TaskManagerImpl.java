@@ -73,10 +73,13 @@ public class TaskManagerImpl implements TaskManager {
   @Override
   public Set<Task> listAllTasks(TaskStatus status) {
     if (status == null) {
-      return new HashSet<>(taskMap.values());
+      return taskMap.values().stream()
+              .filter(task -> !task.getStatus().equals(TaskStatus.DELETED))
+              .collect(Collectors.toSet());
     }
 
     return taskMap.values().stream()
+            .filter(task -> !task.getStatus().equals(TaskStatus.DELETED))
             .filter(task -> task.getStatus().equals(status))
             .collect(Collectors.toSet());
   }
@@ -101,8 +104,7 @@ public class TaskManagerImpl implements TaskManager {
 
   @Override
   public boolean deleteTask(int taskId) {
-    if (!taskMap.containsKey(taskId)) return false;
-    taskMap.remove(taskId);
+    getTask(taskId).setStatus(TaskStatus.DELETED);
     return true;
   }
 }
