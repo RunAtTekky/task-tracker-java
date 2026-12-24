@@ -1,15 +1,18 @@
 import entity.Task;
+import repository.TaskStore;
+import repository.TaskStoreImpl;
 
 void main(String[] args) {
-  System.out.println("Hello World");
-
-  int sz = args.length;
+  TaskStore taskStore = new TaskStoreImpl();
 
   Arrays.stream(args)
                   .forEach(System.out::println);
 
-  System.out.println("Args length: " + sz);
+  if (Objects.equals(args[0], "add")) {
+    System.out.println("You asked to add");
+    taskStore.addTask("Hi this is a task");
+  }
 
-  Task task = new Task();
-  System.out.println(task);
+  var tasks = taskStore.listAllTasks(null);
+  System.out.println(tasks);
 }

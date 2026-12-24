@@ -10,7 +10,7 @@ public interface TaskStore {
 
   Set<Task> listAllTasks(TaskStatus status);
 
-  boolean addTask(Task task);
+  boolean addTask(String taskMsg);
 
   boolean updateTask(int taskId);
 
