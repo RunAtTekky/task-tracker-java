@@ -12,6 +12,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class TaskJsonMapper {
+  static final String FIELD_TASK_ID = "\"taskId\":";
+  static final String FIELD_TASK_MSG = "\"taskMsg\":";
+  static final String FIELD_STATUS = "\"status\":";
+  static final String FIELD_CREATED_AT = "\"createdAt\":";
+  static final String FIELD_UPDATED_AT = "\"updatedAt\":";
+
   public static Map<Integer, Task> parseJson(String jsonContent, AtomicInteger nextId) {
     if (jsonContent.isEmpty() || jsonContent.length() == 2) return Map.of();
 
@@ -32,7 +38,7 @@ public class TaskJsonMapper {
       Task task = TaskJsonMapper.fromJson(taskJson);
       taskMap.put(task.getTaskId(), task);
 
-      nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
+      nextId.accumulateAndGet(task.getTaskId() - 1, Math::max);
     }
 
     return taskMap;
@@ -40,24 +46,24 @@ public class TaskJsonMapper {
 
   public static Task fromJson(String jsonTask) {
     if (
-            !jsonTask.contains("taskId")
+            !jsonTask.contains(FIELD_TASK_ID)
                     ||
-                    !jsonTask.contains("taskMsg")
+                    !jsonTask.contains(FIELD_TASK_MSG)
                     ||
-                    !jsonTask.contains("status")
+                    !jsonTask.contains(FIELD_STATUS)
                     ||
-                    !jsonTask.contains("createdAt")
+                    !jsonTask.contains(FIELD_CREATED_AT)
                     ||
-                    !jsonTask.contains("updatedAt")
+                    !jsonTask.contains(FIELD_UPDATED_AT)
     ) {
       throw new RuntimeException("Wrong json: " + jsonTask);
     }
 
-    int taskId = Integer.parseInt(getProperty(jsonTask, "taskId"));
-    String taskMsg = getProperty(jsonTask, "taskMsg");
-    TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, "status"));
-    Instant createdAt = Instant.parse(getProperty(jsonTask, "createdAt"));
-    Instant updatedAt = Instant.parse(getProperty(jsonTask, "updatedAt"));
+    int taskId = Integer.parseInt(getProperty(jsonTask, FIELD_TASK_ID));
+    String taskMsg = getProperty(jsonTask, FIELD_TASK_MSG);
+    TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, FIELD_STATUS));
+    Instant createdAt = Instant.parse(getProperty(jsonTask, FIELD_CREATED_AT));
+    Instant updatedAt = Instant.parse(getProperty(jsonTask, FIELD_UPDATED_AT));
 
     return new Task(taskId, taskMsg, status, createdAt, updatedAt);
   }
@@ -69,7 +75,7 @@ public class TaskJsonMapper {
     if (endIdx == -1) {
       endIdx = jsonTask.indexOf("}", idx);
     }
-    return jsonTask.substring(idx + prop.length() + 2, endIdx).replace("\"", "");
+    return jsonTask.substring(idx + prop.length(), endIdx).replace("\"", "");
   }
 
   public static String toJson(Map<Integer, Task> taskMap) {
@@ -90,6 +96,5 @@ public class TaskJsonMapper {
                     "}",
             task.getTaskId(), task.getTaskMsg(), task.getStatus(), task.getCreatedAt(), task.getUpdatedAt()
     );
-
   }
 }
