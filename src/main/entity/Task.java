@@ -21,42 +21,12 @@ public class Task {
     return new Task(taskId, taskMsg, TaskStatus.NOT_STARTED, Instant.now(), Instant.now());
   }
 
-  public static Task fromJson(String jsonTask) {
-    if (
-            !jsonTask.contains("taskId")
-                    ||
-                    !jsonTask.contains("taskMsg")
-                    ||
-                    !jsonTask.contains("status")
-                    ||
-                    !jsonTask.contains("createdAt")
-                    ||
-                    !jsonTask.contains("updatedAt")
-    ) {
-      throw new RuntimeException("Wrong json: " + jsonTask);
-    }
-
-    int taskId = Integer.parseInt(getProperty(jsonTask, "taskId"));
-    String taskMsg = getProperty(jsonTask, "taskMsg");
-    TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, "status"));
-    Instant createdAt = Instant.parse(getProperty(jsonTask, "createdAt"));
-    Instant updatedAt = Instant.parse(getProperty(jsonTask, "updatedAt"));
-
-    return new Task(taskId, taskMsg, status, createdAt, updatedAt);
-  }
-
-  private static String getProperty(String jsonTask, String prop) {
-    int idx = jsonTask.indexOf(prop);
-
-    int endIdx = jsonTask.indexOf(",", idx);
-    if (endIdx == -1) {
-      endIdx = jsonTask.indexOf("}", idx);
-    }
-    return jsonTask.substring(idx + prop.length() + 2, endIdx).replace("\"", "");
-  }
-
   public int getTaskId() {
     return taskId;
+  }
+
+  public String getTaskMsg() {
+    return taskMsg;
   }
 
   public void setTaskMsg(String taskMsg) {
@@ -73,17 +43,19 @@ public class Task {
     updatedAt = Instant.now();
   }
 
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
+
+  public Instant getUpdatedAt() {
+    return updatedAt;
+  }
+
   @Override
   public String toString() {
     return String.format(
-            "{" +
-              "\"taskId\":%d," +
-              "\"taskMsg\":\"%s\"," +
-              "\"status\":\"%s\"," +
-              "\"createdAt\":\"%s\"," +
-              "\"updatedAt\":\"%s\"" +
-            "}",
-            taskId, taskMsg, status, createdAt, updatedAt
+            "#%d \t[%s] \t%s",
+            taskId, taskMsg, status
     );
   }
 }

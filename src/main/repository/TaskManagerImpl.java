@@ -2,6 +2,7 @@ package repository;
 
 import entity.Task;
 import entity.TaskStatus;
+import mapper.TaskJsonMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,7 +44,7 @@ public class TaskManagerImpl implements TaskManager {
         taskJson = taskJson + "}";
       }
 
-      Task task = Task.fromJson(taskJson);
+      Task task = TaskJsonMapper.fromJson(taskJson);
       taskMap.put(task.getTaskId(), task);
 
       nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
@@ -53,14 +54,10 @@ public class TaskManagerImpl implements TaskManager {
   @Override
   public void saveToStore() {
     try {
-      Files.write(FILE_PATH, taskMapToJson().getBytes());
+      Files.write(FILE_PATH, TaskJsonMapper.mapToJson(taskMap).getBytes());
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
-  }
-
-  private String taskMapToJson() {
-    return taskMap.values().toString();
   }
 
   @Override
