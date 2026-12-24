@@ -17,6 +17,10 @@ public class Task {
     this.updatedAt = updatedAt;
   }
 
+  public static Task create(int taskId, String taskMsg) {
+    return new Task(taskId, taskMsg, TaskStatus.NOT_STARTED, Instant.now(), Instant.now());
+  }
+
   public static Task fromJson(String jsonTask) {
     if (
             !jsonTask.contains("taskId")

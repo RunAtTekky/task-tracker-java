@@ -6,7 +6,6 @@ import entity.TaskStatus;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -83,7 +82,7 @@ public class TaskManagerImpl implements TaskManager {
 
   @Override
   public void addTask(String taskMsg) {
-    Task task = new Task(nextId.getAndAdd(1), taskMsg, TaskStatus.NOT_STARTED, Instant.now(), Instant.now());
+    Task task = Task.create(nextId.getAndAdd(1), taskMsg);
     taskMap.put(task.getTaskId(), task);
   }
 
