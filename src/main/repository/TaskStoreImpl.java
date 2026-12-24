@@ -11,11 +11,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class TaskStoreImpl implements TaskStore {
   final Path FILE_PATH = Path.of("src/main/resources/tasks.json");
   Map<Integer, Task> taskMap = new HashMap<>();
+  AtomicInteger nextId = new AtomicInteger(1);
 
   public TaskStoreImpl() {
     try {
@@ -42,6 +44,8 @@ public class TaskStoreImpl implements TaskStore {
 
       Task task = Task.fromJson(taskJson);
       taskMap.put(task.getTaskId(), task);
+
+      nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
     }
   }
 
@@ -79,7 +83,7 @@ public class TaskStoreImpl implements TaskStore {
 
   @Override
   public void addTask(String taskMsg) {
-    Task task = new Task(taskMsg);
+    Task task = new Task(nextId.getAndAdd(1), taskMsg, TaskStatus.NOT_STARTED);
     taskMap.put(task.getTaskId(), task);
   }
 
