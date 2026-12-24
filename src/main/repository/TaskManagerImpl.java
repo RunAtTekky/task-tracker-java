@@ -6,6 +6,7 @@ import entity.TaskStatus;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +29,8 @@ public class TaskManagerImpl implements TaskManager {
   }
 
   private void parseJson(String jsonContent) {
+    if (jsonContent.isEmpty() || jsonContent.length() == 2) return;
+
     String parsedJson = Arrays.stream(jsonContent.split("\n"))
             .map(String::trim)
             .reduce("", (prev, nxt) -> prev + nxt);
@@ -85,7 +88,7 @@ public class TaskManagerImpl implements TaskManager {
 
   @Override
   public void addTask(String taskMsg) {
-    Task task = new Task(nextId.getAndAdd(1), taskMsg, TaskStatus.NOT_STARTED);
+    Task task = new Task(nextId.getAndAdd(1), taskMsg, TaskStatus.NOT_STARTED, Instant.now(), Instant.now());
     taskMap.put(task.getTaskId(), task);
   }
 

@@ -1,14 +1,20 @@
 package entity;
 
+import java.time.Instant;
+
 public class Task {
   private final int taskId;
   private String taskMsg;
   private TaskStatus status;
+  private final Instant createdAt;
+  private Instant updatedAt;
 
-  public Task(int taskId, String taskMsg, TaskStatus status) {
+  public Task(int taskId, String taskMsg, TaskStatus status, Instant createdAt, Instant updatedAt) {
     this.taskId = taskId;
     this.taskMsg = taskMsg;
     this.status = status;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
   }
 
   public static Task fromJson(String jsonTask) {
@@ -18,15 +24,21 @@ public class Task {
                     !jsonTask.contains("taskMsg")
                     ||
                     !jsonTask.contains("status")
+                    ||
+                    !jsonTask.contains("createdAt")
+                    ||
+                    !jsonTask.contains("updatedAt")
     ) {
-      throw new RuntimeException("Wrong json");
+      throw new RuntimeException("Wrong json: " + jsonTask);
     }
 
     int taskId = Integer.parseInt(getProperty(jsonTask, "taskId"));
     String taskMsg = getProperty(jsonTask, "taskMsg");
     TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, "status"));
+    Instant createdAt = Instant.parse(getProperty(jsonTask, "createdAt"));
+    Instant updatedAt = Instant.parse(getProperty(jsonTask, "updatedAt"));
 
-    return new Task(taskId, taskMsg, status);
+    return new Task(taskId, taskMsg, status, createdAt, updatedAt);
   }
 
   private static String getProperty(String jsonTask, String prop) {
@@ -45,6 +57,7 @@ public class Task {
 
   public void setTaskMsg(String taskMsg) {
     this.taskMsg = taskMsg;
+    updatedAt = Instant.now();
   }
 
   public TaskStatus getStatus() {
@@ -53,10 +66,20 @@ public class Task {
 
   public void setStatus(TaskStatus status) {
     this.status = status;
+    updatedAt = Instant.now();
   }
 
   @Override
   public String toString() {
-    return "{\"taskId\":" + taskId + ",\"taskMsg\":\"" + taskMsg + "\",\"status\":\"" + status + "\"}";
+    return String.format(
+            "{" +
+              "\"taskId\":%d," +
+              "\"taskMsg\":\"%s\"," +
+              "\"status\":\"%s\"," +
+              "\"createdAt\":\"%s\"," +
+              "\"updatedAt\":\"%s\"" +
+            "}",
+            taskId, taskMsg, status, createdAt, updatedAt
+    );
   }
 }
