@@ -39,5 +39,7 @@ public class TaskCLI {
     }
 
     System.out.println(taskStore.listAllTasks(null));
+
+    taskStore.saveToFile();
   }
 }

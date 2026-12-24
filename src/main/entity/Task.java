@@ -32,9 +32,9 @@ public class Task {
       throw new RuntimeException("Wrong json");
     }
 
-    int taskId = Integer.parseInt(getProperty(jsonTask, "taskId").replace("\"", ""));
+    int taskId = Integer.parseInt(getProperty(jsonTask, "taskId"));
     String taskMsg = getProperty(jsonTask, "taskMsg");
-    TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, "status").replace("\"", ""));
+    TaskStatus status = TaskStatus.valueOf(getProperty(jsonTask, "status"));
 
     return new Task(taskId, taskMsg, status);
   }
@@ -46,8 +46,7 @@ public class Task {
     if (endIdx == -1) {
       endIdx = jsonTask.indexOf("}", idx);
     }
-
-    return jsonTask.substring(idx + prop.length() + 2, endIdx);
+    return jsonTask.substring(idx + prop.length() + 2, endIdx).replace("\"", "");
   }
 
   public int getTaskId() {
@@ -68,6 +67,6 @@ public class Task {
 
   @Override
   public String toString() {
-    return "taskId: " + taskId + " taskMsg: " + taskMsg + " taskStatus: " + status;
+    return "{\"taskId\":" + taskId + ",\"taskMsg\":\"" + taskMsg + "\",\"taskStatus\":\"" + status + "\"}";
   }
 }

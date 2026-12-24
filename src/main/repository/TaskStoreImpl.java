@@ -3,14 +3,12 @@ package repository;
 import entity.Task;
 import entity.TaskStatus;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,6 +43,19 @@ public class TaskStoreImpl implements TaskStore {
       Task task = Task.fromJson(taskJson);
       taskMap.put(task.getTaskId(), task);
     }
+  }
+
+  @Override
+  public void saveToFile() {
+    try {
+      Files.write(FILE_PATH, toJson().getBytes());
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private String toJson() {
+    return taskMap.values().toString();
   }
 
   @Override

@@ -17,4 +17,6 @@ public interface TaskStore {
   boolean updateTaskStatus(int taskId, TaskStatus status);
 
   boolean deleteTask(int taskId);
+
+  void saveToFile();
 }
