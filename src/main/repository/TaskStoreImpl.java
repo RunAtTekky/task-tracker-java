@@ -22,13 +22,13 @@ public class TaskStoreImpl implements TaskStore {
   public TaskStoreImpl() {
     try {
       String jsonContent = Files.readString(FILE_PATH);
-      parseFileData(jsonContent);
+      parseJson(jsonContent);
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
   }
 
-  private void parseFileData(String jsonContent) {
+  private void parseJson(String jsonContent) {
     String parsedJson = Arrays.stream(jsonContent.split("\n"))
             .map(String::trim)
             .reduce("", (prev, nxt) -> prev + nxt);
@@ -52,13 +52,13 @@ public class TaskStoreImpl implements TaskStore {
   @Override
   public void saveToFile() {
     try {
-      Files.write(FILE_PATH, toJson().getBytes());
+      Files.write(FILE_PATH, taskMapToJson().getBytes());
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
   }
 
-  private String toJson() {
+  private String taskMapToJson() {
     return taskMap.values().toString();
   }
 
@@ -89,18 +89,13 @@ public class TaskStoreImpl implements TaskStore {
 
   @Override
   public boolean updateTaskMsg(int taskId, String taskMsg) {
-    if (!taskMap.containsKey(taskId)) return false;
-
-    Task task = taskMap.get(taskId);
-    task.setTaskMsg(taskMsg);
-
+    getTask(taskId).setTaskMsg(taskMsg);
     return true;
   }
 
   @Override
   public boolean updateTaskStatus(int taskId, TaskStatus status) {
-    if (!taskMap.containsKey(taskId)) return false;
-    taskMap.get(taskId).setStatus(status);
+    getTask(taskId).setStatus(status);
     return true;
   }
 
