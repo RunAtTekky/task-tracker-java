@@ -30,7 +30,7 @@ public class TaskManagerImpl implements TaskManager {
   @Override
   public void saveToStore() {
     try {
-      Files.write(FILE_PATH, TaskJsonMapper.mapToJson(taskMap).getBytes());
+      Files.write(FILE_PATH, TaskJsonMapper.toJson(taskMap).getBytes());
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }

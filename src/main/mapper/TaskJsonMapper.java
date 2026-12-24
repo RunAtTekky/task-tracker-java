@@ -38,7 +38,6 @@ public class TaskJsonMapper {
     return taskMap;
   }
 
-
   public static Task fromJson(String jsonTask) {
     if (
             !jsonTask.contains("taskId")
@@ -73,14 +72,14 @@ public class TaskJsonMapper {
     return jsonTask.substring(idx + prop.length() + 2, endIdx).replace("\"", "");
   }
 
-  public static String mapToJson(Map<Integer, Task> taskMap) {
+  public static String toJson(Map<Integer, Task> taskMap) {
     return taskMap.values().stream()
             .sorted(Comparator.comparingInt(Task::getTaskId))
             .map(TaskJsonMapper::toJson)
             .collect(Collectors.joining(",\n\t", "[\n\t", "\n]\n"));
   }
 
-  public static String toJson(Task task) {
+  private static String toJson(Task task) {
     return String.format(
             "{" +
                     "\"taskId\":%d," +
