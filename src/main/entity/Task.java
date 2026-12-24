@@ -1,18 +1,18 @@
 package entity;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class Task {
-  private int taskId;
+  private final int taskId;
   private String taskMsg;
   private TaskStatus status;
 
-  private int currentAvailableTaskId = 1;
+  AtomicInteger currentId = new AtomicInteger(1);
 
   public Task(String taskMsg) {
-    this.taskId = currentAvailableTaskId;
+    this.taskId = currentId.getAndAdd(1);
     this.taskMsg = taskMsg;
     this.status = TaskStatus.NOT_STARTED;
-
-    currentAvailableTaskId++;
   }
 
   public int getTaskId() {
@@ -21,6 +21,10 @@ public class Task {
 
   public void setTaskMsg(String taskMsg) {
     this.taskMsg = taskMsg;
+  }
+
+  public TaskStatus getStatus() {
+    return status;
   }
 
   public void setStatus(TaskStatus status) {

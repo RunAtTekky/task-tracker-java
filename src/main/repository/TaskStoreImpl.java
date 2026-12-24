@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class TaskStoreImpl implements TaskStore {
 
@@ -14,15 +15,21 @@ public class TaskStoreImpl implements TaskStore {
 
   @Override
   public Task getTask(int taskId) {
-    return taskMap.getOrDefault(taskId, null);
+    if (!taskMap.containsKey(taskId)) {
+      throw new RuntimeException("Task for this task id not found");
+    }
+    return taskMap.get(taskId);
   }
 
   @Override
   public Set<Task> listAllTasks(TaskStatus status) {
-//    if (status != null) {
-//      return Set.of();
-//    }
-    return new HashSet<>(taskMap.values());
+    if (status == null) {
+      return new HashSet<>(taskMap.values());
+    }
+
+    return taskMap.values().stream()
+            .filter(task -> task.getStatus().equals(status))
+            .collect(Collectors.toSet());
   }
 
   @Override
@@ -33,9 +40,7 @@ public class TaskStoreImpl implements TaskStore {
 
   @Override
   public boolean updateTaskMsg(int taskId, String taskMsg) {
-    if (!taskMap.containsKey(taskId)) {
-      return false;
-    }
+    if (!taskMap.containsKey(taskId)) return false;
 
     Task task = taskMap.get(taskId);
     task.setTaskMsg(taskMsg);
@@ -52,6 +57,8 @@ public class TaskStoreImpl implements TaskStore {
 
   @Override
   public boolean deleteTask(int taskId) {
-    return false;
+    if (!taskMap.containsKey(taskId)) return false;
+    taskMap.remove(taskId);
+    return true;
   }
 }
