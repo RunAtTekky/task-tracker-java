@@ -3,15 +3,49 @@ package repository;
 import entity.Task;
 import entity.TaskStatus;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class TaskStoreImpl implements TaskStore {
-
+  final Path FILE_PATH = Path.of("src/main/resources/tasks.json");
   Map<Integer, Task> taskMap = new HashMap<>();
+
+  public TaskStoreImpl() {
+    try {
+      String jsonContent = Files.readString(FILE_PATH);
+      parseFileData(jsonContent);
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private void parseFileData(String jsonContent) {
+    String parsedJson = Arrays.stream(jsonContent.split("\n"))
+            .map(String::trim)
+            .reduce("", (prev, nxt) -> prev + nxt);
+
+    String[] lol = parsedJson.replace("[", "")
+            .replace("]", "")
+            .split("},");
+
+    for (String taskJson : lol) {
+      if (!taskJson.endsWith("}")) {
+        taskJson = taskJson + "}";
+      }
+
+      Task task = Task.fromJson(taskJson);
+      taskMap.put(task.getTaskId(), task);
+    }
+  }
 
   @Override
   public Task getTask(int taskId) {
