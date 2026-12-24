@@ -27,6 +27,15 @@ public class TaskManagerImpl implements TaskManager {
     }
   }
 
+  public TaskManagerImpl(Path file) {
+    try {
+      String jsonContent = Files.readString(file);
+      taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   @Override
   public void saveToStore() {
     try {
@@ -38,10 +47,11 @@ public class TaskManagerImpl implements TaskManager {
 
   @Override
   public Task getTask(int taskId) {
-    if (!taskMap.containsKey(taskId)) {
-      throw new RuntimeException("Task for this task id not found");
+    Task task = taskMap.get(taskId);
+    if (task == null) {
+      throw new RuntimeException("Task for this task id not found: " + taskId);
     }
-    return taskMap.get(taskId);
+    return task;
   }
 
   @Override

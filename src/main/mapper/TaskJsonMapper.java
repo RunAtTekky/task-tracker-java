@@ -19,7 +19,7 @@ public class TaskJsonMapper {
   static final String FIELD_UPDATED_AT = "\"updatedAt\":";
 
   public static Map<Integer, Task> parseJson(String jsonContent, AtomicInteger nextId) {
-    if (jsonContent.isEmpty() || jsonContent.length() == 2) return Map.of();
+    if (jsonContent.isEmpty() || jsonContent.length() == 2) return new HashMap<>();
 
     String parsedJson = Arrays.stream(jsonContent.split("\n"))
             .map(String::trim)
@@ -38,7 +38,7 @@ public class TaskJsonMapper {
       Task task = TaskJsonMapper.fromJson(taskJson);
       taskMap.put(task.getTaskId(), task);
 
-      nextId.accumulateAndGet(task.getTaskId() - 1, Math::max);
+      nextId.accumulateAndGet(task.getTaskId() + 1, Math::max);
     }
 
     return taskMap;
