@@ -6,13 +6,11 @@ public class Task {
 
   private int currentAvailableTaskId = 1;
 
-  public Task() {
-    this.taskId = currentAvailableTaskId++;
-  }
-
   public Task(String taskMsg) {
-    this.taskId = currentAvailableTaskId++;
+    this.taskId = currentAvailableTaskId;
     this.taskMsg = taskMsg;
+
+    currentAvailableTaskId++;
   }
 
   public int getTaskId() {

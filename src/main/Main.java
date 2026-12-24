@@ -13,6 +13,13 @@ void main(String[] args) {
     taskStore.addTask("Hi this is a task");
   }
 
+
   var tasks = taskStore.listAllTasks(null);
+  System.out.println(tasks);
+
+  System.out.println("Now we are updating it");
+  taskStore.updateTask(1, "Changed it");
+
+  tasks = taskStore.listAllTasks(null);
   System.out.println(tasks);
 }

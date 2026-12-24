@@ -26,15 +26,21 @@ public class TaskStoreImpl implements TaskStore {
   }
 
   @Override
-  public boolean addTask(String taskMsg) {
+  public void addTask(String taskMsg) {
     Task task = new Task(taskMsg);
     taskMap.put(task.getTaskId(), task);
-    return false;
   }
 
   @Override
-  public boolean updateTask(int taskId) {
-    return false;
+  public boolean updateTask(int taskId, String taskMsg) {
+    if (!taskMap.containsKey(taskId)) {
+      return false;
+    }
+
+    Task task = taskMap.get(taskId);
+    task.setTaskMsg(taskMsg);
+
+    return true;
   }
 
   @Override
