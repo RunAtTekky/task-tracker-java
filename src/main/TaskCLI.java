@@ -1,6 +1,10 @@
+import entity.Task;
 import entity.TaskStatus;
 import repository.TaskStore;
 import repository.TaskStoreImpl;
+
+import java.util.Comparator;
+import java.util.Set;
 
 public class TaskCLI {
   static void main(String[] args) {
@@ -38,8 +42,14 @@ public class TaskCLI {
         break;
     }
 
-    System.out.println(taskStore.listAllTasks(null));
+    printTasks(taskStore.listAllTasks(null));
 
     taskStore.saveToFile();
+  }
+
+  static void printTasks(Set<Task> tasks) {
+    tasks.stream()
+            .sorted(Comparator.comparingInt(Task::getTaskId).reversed())
+            .forEach(System.out::println);
   }
 }
