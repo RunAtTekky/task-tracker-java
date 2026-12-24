@@ -5,7 +5,7 @@ import entity.TaskStatus;
 
 import java.util.Set;
 
-public interface TaskStore {
+public interface TaskManager {
   Task getTask(int taskId);
 
   Set<Task> listAllTasks(TaskStatus status);
@@ -18,5 +18,5 @@ public interface TaskStore {
 
   boolean deleteTask(int taskId);
 
-  void saveToFile();
+  void saveToStore();
 }

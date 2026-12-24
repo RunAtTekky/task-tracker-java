@@ -1,14 +1,14 @@
 import entity.Task;
 import entity.TaskStatus;
-import repository.TaskStore;
-import repository.TaskStoreImpl;
+import repository.TaskManager;
+import repository.TaskManagerImpl;
 
 import java.util.Comparator;
 import java.util.Set;
 
 public class TaskCLI {
   static void main(String[] args) {
-    TaskStore taskStore = new TaskStoreImpl();
+    TaskManager taskManager = new TaskManagerImpl();
 
     String command = args[0];
     String taskMsg;
@@ -17,34 +17,34 @@ public class TaskCLI {
     switch (command) {
       case "add":
         taskMsg = args[1];
-        taskStore.addTask(taskMsg);
+        taskManager.addTask(taskMsg);
         break;
       case "update":
         taskId = Integer.parseInt(args[1]);
         taskMsg = args[2];
-        taskStore.updateTaskMsg(taskId, taskMsg);
+        taskManager.updateTaskMsg(taskId, taskMsg);
         break;
       case "delete":
         taskId = Integer.parseInt(args[1]);
-        taskStore.deleteTask(taskId);
+        taskManager.deleteTask(taskId);
         break;
       case "mark-in-progress":
         taskId = Integer.parseInt(args[1]);
-        taskStore.updateTaskStatus(taskId, TaskStatus.IN_PROGRESS);
+        taskManager.updateTaskStatus(taskId, TaskStatus.IN_PROGRESS);
         break;
       case "mark-done":
         taskId = Integer.parseInt(args[1]);
-        taskStore.updateTaskStatus(taskId, TaskStatus.DONE);
+        taskManager.updateTaskStatus(taskId, TaskStatus.DONE);
         break;
       case "list":
         TaskStatus status = args.length == 1 ? null : TaskStatus.valueOf(args[1]);
-        taskStore.listAllTasks(status);
+        taskManager.listAllTasks(status);
         break;
     }
 
-    printTasks(taskStore.listAllTasks(null));
+    printTasks(taskManager.listAllTasks(null));
 
-    taskStore.saveToFile();
+    taskManager.saveToStore();
   }
 
   static void printTasks(Set<Task> tasks) {

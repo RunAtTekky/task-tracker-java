@@ -14,12 +14,12 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class TaskStoreImpl implements TaskStore {
+public class TaskManagerImpl implements TaskManager {
   final Path FILE_PATH = Path.of("src/main/resources/tasks.json");
   Map<Integer, Task> taskMap = new HashMap<>();
   AtomicInteger nextId = new AtomicInteger(1);
 
-  public TaskStoreImpl() {
+  public TaskManagerImpl() {
     try {
       String jsonContent = Files.readString(FILE_PATH);
       parseJson(jsonContent);
@@ -50,7 +50,7 @@ public class TaskStoreImpl implements TaskStore {
   }
 
   @Override
-  public void saveToFile() {
+  public void saveToStore() {
     try {
       Files.write(FILE_PATH, taskMapToJson().getBytes());
     } catch (IOException e) {
