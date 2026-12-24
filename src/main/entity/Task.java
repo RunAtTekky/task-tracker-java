@@ -1,3 +1,5 @@
+package entity;
+
 public class Task {
   private int taskId;
 
