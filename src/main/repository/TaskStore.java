@@ -12,7 +12,9 @@ public interface TaskStore {
 
   void addTask(String taskMsg);
 
-  boolean updateTask(int taskId, String taskMsg);
+  boolean updateTaskMsg(int taskId, String taskMsg);
+
+  boolean updateTaskStatus(int taskId, TaskStatus status);
 
   boolean deleteTask(int taskId);
 }

@@ -32,7 +32,7 @@ public class TaskStoreImpl implements TaskStore {
   }
 
   @Override
-  public boolean updateTask(int taskId, String taskMsg) {
+  public boolean updateTaskMsg(int taskId, String taskMsg) {
     if (!taskMap.containsKey(taskId)) {
       return false;
     }
@@ -40,6 +40,13 @@ public class TaskStoreImpl implements TaskStore {
     Task task = taskMap.get(taskId);
     task.setTaskMsg(taskMsg);
 
+    return true;
+  }
+
+  @Override
+  public boolean updateTaskStatus(int taskId, TaskStatus status) {
+    if (!taskMap.containsKey(taskId)) return false;
+    taskMap.get(taskId).setStatus(status);
     return true;
   }
 
