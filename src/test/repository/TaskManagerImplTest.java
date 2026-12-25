@@ -9,6 +9,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,7 +20,6 @@ class TaskManagerImplTest {
 
   @BeforeEach
   void setup() throws IOException {
-
     Path FILE_PATH = tempDir.resolve("tasks.json");
     Files.writeString(FILE_PATH, "[]");
     taskManager = new TaskManagerImpl(FILE_PATH);
@@ -47,7 +48,39 @@ class TaskManagerImplTest {
   }
 
   @Test
-  void listAllTasks() {
+  void listAllTasks_withNullStatus_returnsAllExceptDeleted() {
+    taskManager.addTask("Hi");
+    taskManager.addTask("Hii");
+
+    assertEquals(Set.of("Hi", "Hii"), messagesWithStatus(null));
+  }
+
+  @Test
+  void listAllTasks_withStatus_returnsOnlyThatStatus() {
+    taskManager.addTask("todo");
+    taskManager.addTask("in-progress");
+    taskManager.addTask("done");
+    taskManager.addTask("deleted");
+
+    taskManager.updateTaskStatus(2, TaskStatus.IN_PROGRESS);
+    taskManager.updateTaskStatus(3, TaskStatus.DONE);
+    taskManager.deleteTask(4);
+
+    assertEquals(Set.of("todo"), messagesWithStatus(TaskStatus.NOT_STARTED));
+    assertEquals(Set.of("in-progress"), messagesWithStatus(TaskStatus.IN_PROGRESS));
+    assertEquals(Set.of("done"), messagesWithStatus(TaskStatus.DONE));
+    assertEquals(Set.of("deleted"), messagesWithStatus(TaskStatus.DELETED));
+  }
+
+  private Set<String> messagesWithStatus(TaskStatus status) {
+    return taskManager.listAllTasks(status).stream()
+            .map(Task::getTaskMsg)
+            .collect(Collectors.toSet());
+  }
+
+  @Test
+  void listAllTasks_whenEmpty_returnsEmptySet() {
+    assertEquals(Set.of(), taskManager.listAllTasks(null));
   }
 
   @Test
