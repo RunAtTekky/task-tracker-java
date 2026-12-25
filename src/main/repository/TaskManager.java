@@ -12,11 +12,11 @@ public interface TaskManager {
 
   void addTask(String taskMsg);
 
-  boolean updateTaskMsg(int taskId, String taskMsg);
+  void updateTaskMsg(int taskId, String taskMsg);
 
-  boolean updateTaskStatus(int taskId, TaskStatus status);
+  void updateTaskStatus(int taskId, TaskStatus status);
 
-  boolean deleteTask(int taskId);
+  void deleteTask(int taskId);
 
   void saveToStore();
 }

@@ -49,7 +49,7 @@ public class TaskManagerImpl implements TaskManager {
   public Task getTask(int taskId) {
     Task task = taskMap.get(taskId);
     if (task == null) {
-      throw new RuntimeException("Task for this task id not found: " + taskId);
+      throw new IllegalArgumentException("Task for this task id not found: " + taskId);
     }
     return task;
   }
@@ -70,20 +70,17 @@ public class TaskManagerImpl implements TaskManager {
   }
 
   @Override
-  public boolean updateTaskMsg(int taskId, String taskMsg) {
+  public void updateTaskMsg(int taskId, String taskMsg) {
     getTask(taskId).setTaskMsg(taskMsg);
-    return true;
   }
 
   @Override
-  public boolean updateTaskStatus(int taskId, TaskStatus status) {
+  public void updateTaskStatus(int taskId, TaskStatus status) {
     getTask(taskId).setStatus(status);
-    return true;
   }
 
   @Override
-  public boolean deleteTask(int taskId) {
+  public void deleteTask(int taskId) {
     getTask(taskId).setStatus(TaskStatus.DELETED);
-    return true;
   }
 }

@@ -19,7 +19,9 @@ public class TaskJsonMapper {
   static final String FIELD_UPDATED_AT = "\"updatedAt\":";
 
   public static Map<Integer, Task> parseJson(String jsonContent, AtomicInteger nextId) {
-    if (jsonContent.isEmpty() || jsonContent.length() == 2) return new HashMap<>();
+    if (jsonContent.isEmpty() || jsonContent.replace("\t", "").replace("\n", "").trim().length() == 2) {
+      return new HashMap<>();
+    }
 
     String parsedJson = Arrays.stream(jsonContent.split("\n"))
             .map(String::trim)

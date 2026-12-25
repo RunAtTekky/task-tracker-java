@@ -7,51 +7,49 @@ import java.util.Comparator;
 import java.util.Set;
 
 void main(String[] args) {
-  TaskManager taskManager = new TaskManagerImpl();
+  try {
+    run(args);
+  } catch (IllegalArgumentException e) {
+    System.err.println("Error: " + e.getMessage());
+    System.exit(1);
+  } catch (Exception e) {
+    System.err.println("Unexpected error: " + e.getMessage());
+    System.exit(2);
+  }
+}
 
+void run(String[] args) {
+  if (args.length == 0) {
+    throw new IllegalArgumentException("Usage: add <msg> | update <id> <msg> |" +
+            "delete <id> | mark-in-progress <id> | mark-done <id> | list [status]");
+  }
+  TaskManager taskManager = new TaskManagerImpl();
   String command = args[0];
-  String taskMsg;
-  int taskId;
-  boolean ok;
 
   switch (command) {
-    case "add":
-      taskMsg = args[1];
-      taskManager.addTask(taskMsg);
-      break;
-    case "update":
-      taskId = Integer.parseInt(args[1]);
-      taskMsg = args[2];
-      ok = taskManager.updateTaskMsg(taskId, taskMsg);
-      if (!ok) {
-        System.out.println("Failed to update");
-      }
-      break;
-    case "delete":
-      taskId = Integer.parseInt(args[1]);
-      ok = taskManager.deleteTask(taskId);
-      if (!ok) {
-        System.out.println("Failed to update");
-      }
-      break;
-    case "mark-in-progress":
-      taskId = Integer.parseInt(args[1]);
-      ok = taskManager.updateTaskStatus(taskId, TaskStatus.IN_PROGRESS);
-      if (!ok) {
-        System.out.println("Failed to update");
-      }
-      break;
-    case "mark-done":
-      taskId = Integer.parseInt(args[1]);
-      taskManager.updateTaskStatus(taskId, TaskStatus.DONE);
-      break;
-    case "list":
-      TaskStatus status = args.length == 1 ? null : TaskStatus.fromDisplayName(args[1]);
-      printTasks(taskManager.listAllTasks(status));
-      break;
+    case "add" -> taskManager.addTask(arg(args, 1));
+    case "update" -> taskManager.updateTaskMsg(parseInt(arg(args, 1)), arg(args, 2));
+    case "delete" -> taskManager.deleteTask(parseInt(arg(args, 1)));
+    case "mark-in-progress" -> taskManager.updateTaskStatus(parseInt(arg(args, 1)), TaskStatus.IN_PROGRESS);
+    case "mark-done" -> taskManager.updateTaskStatus(parseInt(arg(args, 1)), TaskStatus.DONE);
+    case "list" -> printTasks(taskManager.listAllTasks(args.length == 1 ? null : TaskStatus.fromDisplayName(arg(args, 1))));
+    default -> throw new IllegalArgumentException("Unknown command: " + args[0]);
   }
 
   taskManager.saveToStore();
+}
+
+int parseInt(String s) {
+  try {
+    return Integer.parseInt(s);
+  } catch (NumberFormatException e) {
+    throw new IllegalArgumentException("Task id must be a number: " + s);
+  }
+}
+
+String arg(String[] args, int i) {
+  if (i >= args.length) throw new IllegalArgumentException("Missing argument #" + i);
+  return args[i];
 }
 
 static void printTasks(Set<Task> tasks) {
