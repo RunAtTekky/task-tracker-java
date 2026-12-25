@@ -5,11 +5,9 @@ import entity.TaskStatus;
 import exceptions.TaskNotFoundException;
 import mapper.TaskJsonMapper;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -17,7 +15,7 @@ import java.util.stream.Collectors;
 
 public class TaskManagerImpl implements TaskManager {
   private final Path FILE_PATH;
-  Map<Integer, Task> taskMap = new HashMap<>();
+  Map<Integer, Task> taskMap;
   AtomicInteger nextId = new AtomicInteger(1);
 
   public TaskManagerImpl() {
@@ -30,8 +28,7 @@ public class TaskManagerImpl implements TaskManager {
       if (!Files.exists(FILE_PATH)) {
         Files.createFile(FILE_PATH);
       }
-      String jsonContent = Files.readString(file);
-      taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);
+      taskMap = TaskJsonMapper.parseJson(Files.readString(file), nextId);
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
