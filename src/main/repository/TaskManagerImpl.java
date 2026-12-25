@@ -14,20 +14,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class TaskManagerImpl implements TaskManager {
-  final Path FILE_PATH = Path.of("src/main/resources/tasks.json");
+  private final Path FILE_PATH;
   Map<Integer, Task> taskMap = new HashMap<>();
   AtomicInteger nextId = new AtomicInteger(1);
 
   public TaskManagerImpl() {
-    try {
-      String jsonContent = Files.readString(FILE_PATH);
-      taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);
-    } catch (IOException e) {
-      throw new IllegalStateException(e);
-    }
+    this(Path.of("src/main/resources/tasks.json"));
   }
 
   public TaskManagerImpl(Path file) {
+    this.FILE_PATH = file;
     try {
       String jsonContent = Files.readString(file);
       taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);

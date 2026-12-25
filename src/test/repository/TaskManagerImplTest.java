@@ -17,16 +17,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class TaskManagerImplTest {
   @TempDir Path tempDir;
   TaskManagerImpl taskManager;
+  Path FILE_PATH;
 
   @BeforeEach
   void setup() throws IOException {
-    Path FILE_PATH = tempDir.resolve("tasks.json");
+    FILE_PATH = tempDir.resolve("tasks.json");
     Files.writeString(FILE_PATH, "[]");
     taskManager = new TaskManagerImpl(FILE_PATH);
   }
 
   @Test
   void saveToStore() {
+    taskManager.addTask("Hi");
+    taskManager.addTask("Hii");
+    taskManager.saveToStore();
+
+    taskManager = new TaskManagerImpl(FILE_PATH);
+    assertEquals("Hii", taskManager.getTask(2).getTaskMsg());
   }
 
   @Test
