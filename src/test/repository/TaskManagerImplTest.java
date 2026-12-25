@@ -111,13 +111,25 @@ class TaskManagerImplTest {
 
   @Test
   void updateTaskMsg() {
+    taskManager.addTask("Hi");
+    taskManager.updateTaskMsg(1, "Hello");
+
+    assertEquals("Hello", taskManager.getTask(1).getTaskMsg());
   }
 
   @Test
   void updateTaskStatus() {
+    taskManager.addTask("Done");
+    taskManager.updateTaskStatus(1, TaskStatus.DONE);
+
+    assertEquals(TaskStatus.DONE, taskManager.getTask(1).getStatus());
   }
 
   @Test
   void deleteTask() {
+    taskManager.addTask("Deleted");
+    taskManager.deleteTask(1);
+
+    assertEquals(TaskStatus.DELETED, taskManager.getTask(1).getStatus());
   }
 }
