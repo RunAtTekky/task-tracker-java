@@ -1,5 +1,6 @@
 import entity.Task;
 import entity.TaskStatus;
+import exceptions.TaskNotFoundException;
 import repository.TaskManager;
 import repository.TaskManagerImpl;
 
@@ -9,7 +10,7 @@ import java.util.Set;
 void main(String[] args) {
   try {
     run(args);
-  } catch (IllegalArgumentException e) {
+  } catch (IllegalArgumentException | TaskNotFoundException e) {
     System.err.println("Error: " + e.getMessage());
     System.exit(1);
   } catch (Exception e) {
@@ -23,10 +24,9 @@ void run(String[] args) {
     throw new IllegalArgumentException("Usage: add <msg> | update <id> <msg> |" +
             "delete <id> | mark-in-progress <id> | mark-done <id> | list [status]");
   }
-  TaskManager taskManager = new TaskManagerImpl();
-  String command = args[0];
 
-  switch (command) {
+  TaskManager taskManager = new TaskManagerImpl();
+  switch (args[0]) {
     case "add" -> taskManager.addTask(arg(args, 1));
     case "update" -> taskManager.updateTaskMsg(parseInt(arg(args, 1)), arg(args, 2));
     case "delete" -> taskManager.deleteTask(parseInt(arg(args, 1)));
@@ -39,7 +39,7 @@ void run(String[] args) {
   taskManager.saveToStore();
 }
 
-int parseInt(String s) {
+static int parseInt(String s) {
   try {
     return Integer.parseInt(s);
   } catch (NumberFormatException e) {
@@ -47,7 +47,7 @@ int parseInt(String s) {
   }
 }
 
-String arg(String[] args, int i) {
+static String arg(String[] args, int i) {
   if (i >= args.length) throw new IllegalArgumentException("Missing argument #" + i);
   return args[i];
 }

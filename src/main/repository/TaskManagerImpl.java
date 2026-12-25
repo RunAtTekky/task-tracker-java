@@ -2,6 +2,7 @@ package repository;
 
 import entity.Task;
 import entity.TaskStatus;
+import exceptions.TaskNotFoundException;
 import mapper.TaskJsonMapper;
 
 import java.io.File;
@@ -49,7 +50,7 @@ public class TaskManagerImpl implements TaskManager {
   public Task getTask(int taskId) {
     Task task = taskMap.get(taskId);
     if (task == null) {
-      throw new IllegalArgumentException("Task for this task id not found: " + taskId);
+      throw new TaskNotFoundException(taskId);
     }
     return task;
   }
