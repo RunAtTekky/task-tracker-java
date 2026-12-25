@@ -1,6 +1,7 @@
 package entity;
 
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 public enum TaskStatus {
   NOT_STARTED("todo"),
@@ -18,6 +19,9 @@ public enum TaskStatus {
     return Arrays.stream(values())
             .filter(item -> item.displayName.equals(displayName))
             .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Unknown status: " + displayName));
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Unknown status: " + displayName + " Valid: " +
+                            Arrays.stream(values()).map(item ->
+                                    item.displayName).collect(Collectors.joining(", "))));
   }
 }
