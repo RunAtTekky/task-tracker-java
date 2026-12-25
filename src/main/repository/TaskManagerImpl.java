@@ -26,6 +26,7 @@ public class TaskManagerImpl implements TaskManager {
     this.FILE_PATH = file;
     try {
       if (!Files.exists(FILE_PATH)) {
+        Files.createDirectories(FILE_PATH.getParent());
         Files.createFile(FILE_PATH);
       }
       taskMap = TaskJsonMapper.parseJson(Files.readString(file), nextId);
