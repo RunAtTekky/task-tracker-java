@@ -55,7 +55,7 @@ public class Task {
   public String toString() {
     return String.format(
             "#%d \t[%s] \t%s",
-            taskId, taskMsg, status
+            taskId, status, taskMsg
     );
   }
 }

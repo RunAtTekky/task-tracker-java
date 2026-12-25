@@ -4,6 +4,7 @@ import entity.Task;
 import entity.TaskStatus;
 import mapper.TaskJsonMapper;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +26,9 @@ public class TaskManagerImpl implements TaskManager {
   public TaskManagerImpl(Path file) {
     this.FILE_PATH = file;
     try {
+      if (!Files.exists(FILE_PATH)) {
+        Files.createFile(FILE_PATH);
+      }
       String jsonContent = Files.readString(file);
       taskMap = TaskJsonMapper.parseJson(jsonContent, nextId);
     } catch (IOException e) {
